@@ -1,0 +1,73 @@
+@host = http://localhost:3000/v1
+
+### อ่านรายการทั้งหมด หน้าแรก หน้าละ 3 รายการ — คาดหวัง 200
+GET {{host}}/bookings?page=1&limit=3
+
+### กรองตาม room และ date พร้อมกัน — คาดหวัง 200
+GET {{host}}/bookings?room=R301&date=2026-01-12
+
+### กรองเฉพาะ room — คาดหวัง 200
+GET {{host}}/bookings?room=R401
+
+### ค้นหาจากชื่อผู้จอง — คาดหวัง 200
+GET {{host}}/bookings/search?q=สมชาย
+
+### อ่านรายตัว รหัส 4 — คาดหวัง 200
+GET {{host}}/bookings/4
+
+### สร้างรายการใหม่ ต้องได้รหัส 201
+POST {{host}}/bookings
+Content-Type: application/json
+
+{
+  "room": "R401",
+  "bookedBy": "พิมพ์ชนก วงศ์ทอง",
+  "date": "2026-01-20",
+  "startHour": 10,
+  "hours": 2
+}
+
+### เลื่อนเวลาจองรหัส 3 — คาดหวัง 200
+PATCH {{host}}/bookings/3
+Content-Type: application/json
+
+{ "startHour": 9, "hours": 2 }
+
+### ลบการจองรหัส 11 ต้องได้รหัส 204 และไม่มีส่วนเนื้อหา
+DELETE {{host}}/bookings/11
+
+### กรณีไม่พบรายการ ต้องได้รหัส 404
+GET {{host}}/bookings/99
+
+### ข้อมูลผิด: date ไม่ตรงรูปแบบ YYYY-MM-DD — คาดหวัง 400
+GET {{host}}/bookings?date=12-01-2026
+
+### ข้อมูลผิด: startHour อยู่นอกช่วง 8 ถึง 18 — คาดหวัง 400
+POST {{host}}/bookings
+Content-Type: application/json
+
+{
+  "room": "R302",
+  "bookedBy": "วีระชัย มั่นคง",
+  "date": "2026-01-20",
+  "startHour": 21,
+  "hours": 2
+}
+
+### ข้อมูลผิด: room ไม่อยู่ในรายการที่กำหนด — คาดหวัง 400
+PATCH {{host}}/bookings/1
+Content-Type: application/json
+
+{ "room": "R999" }
+
+### ข้อมูลผิด: hours เกิน 4 — คาดหวัง 400
+POST {{host}}/bookings
+Content-Type: application/json
+
+{
+  "room": "R301",
+  "bookedBy": "กมลชนก ศรีสุข",
+  "date": "2026-01-21",
+  "startHour": 13,
+  "hours": 6
+}

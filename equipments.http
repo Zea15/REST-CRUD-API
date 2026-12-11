@@ -1,0 +1,70 @@
+@host = http://localhost:3000/v1
+
+### อ่านรายการทั้งหมด หน้าแรก หน้าละ 3 รายการ — คาดหวัง 200
+GET {{host}}/equipments?page=1&limit=3
+
+### กรองตาม type และ status พร้อมกัน — คาดหวัง 200
+GET {{host}}/equipments?type=laptop&status=available
+
+### กรองเฉพาะ type — คาดหวัง 200
+GET {{host}}/equipments?type=sensor
+
+### ค้นหาจากชื่ออุปกรณ์ — คาดหวัง 200
+GET {{host}}/equipments/search?q=โปรเจกเตอร์
+
+### อ่านรายตัว รหัส 3 — คาดหวัง 200
+GET {{host}}/equipments/3
+
+### สร้างรายการใหม่ ต้องได้รหัส 201
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "name": "กล้องจุลทรรศน์ Olympus CX23",
+  "type": "camera",
+  "status": "available",
+  "pricePerDay": 250,
+  "year": 2567
+}
+
+### แก้สถานะอุปกรณ์รหัส 2 — คาดหวัง 200
+PATCH {{host}}/equipments/2
+Content-Type: application/json
+
+{ "status": "available" }
+
+### ลบอุปกรณ์รหัส 11 ต้องได้รหัส 204 และไม่มีส่วนเนื้อหา
+DELETE {{host}}/equipments/11
+
+### กรณีไม่พบรายการ ต้องได้รหัส 404
+GET {{host}}/equipments/99
+
+### ข้อมูลผิด: type ไม่อยู่ในรายการที่กำหนด — คาดหวัง 400
+GET {{host}}/equipments?type=printer
+
+### ข้อมูลผิด: status ไม่อยู่ในรายการที่กำหนด — คาดหวัง 400
+GET {{host}}/equipments?status=lost
+
+### ข้อมูลผิด: pricePerDay เกิน 5000 — คาดหวัง 400
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "name": "โปรเจกเตอร์ราคาสูง",
+  "type": "projector",
+  "status": "available",
+  "pricePerDay": 9000,
+  "year": 2567
+}
+
+### ข้อมูลผิด: year นอกช่วง 2550 ถึง 2569 — คาดหวัง 400
+PATCH {{host}}/equipments/3
+Content-Type: application/json
+
+{ "year": 2500 }
+
+### ข้อมูลผิด: page ต้องเป็นจำนวนเต็มตั้งแต่ 1 ขึ้นไป — คาดหวัง 400
+GET {{host}}/equipments?page=0
+
+### ข้อมูลผิด: limit เกินเพดาน 50 — คาดหวัง 400
+GET {{host}}/equipments?limit=100

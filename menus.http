@@ -1,0 +1,76 @@
+@host = http://localhost:3000/v1
+
+### อ่านรายการทั้งหมด หน้าแรก หน้าละ 4 รายการ — คาดหวัง 200
+GET {{host}}/menus?page=1&limit=4
+
+### กรองตาม shop และ maxPrice พร้อมกัน — คาดหวัง 200
+GET {{host}}/menus?shop=ร้านลุงชัย&maxPrice=60
+
+### กรองเฉพาะ maxPrice — คาดหวัง 200
+GET {{host}}/menus?maxPrice=40
+
+### ค้นหาจากชื่ออาหารและชื่อร้าน — คาดหวัง 200
+GET {{host}}/menus/search?q=ป้าแอ๊ว
+
+### อ่านรายตัว รหัส 5 — คาดหวัง 200
+GET {{host}}/menus/5
+
+### สร้างรายการใหม่ ต้องได้รหัส 201
+POST {{host}}/menus
+Content-Type: application/json
+
+{
+  "name": "ข้าวเหนียวมะม่วง",
+  "shop": "ร้านขนมไทย",
+  "category": "dessert",
+  "price": 90,
+  "spicyLevel": 0
+}
+
+### แก้ราคาเมนูรหัส 3 — คาดหวัง 200
+PATCH {{host}}/menus/3
+Content-Type: application/json
+
+{ "price": 75 }
+
+### ลบเมนูรหัส 11 ต้องได้รหัส 204 และไม่มีส่วนเนื้อหา
+DELETE {{host}}/menus/11
+
+### กรณีไม่พบรายการ ต้องได้รหัส 404
+GET {{host}}/menus/99
+
+### ข้อมูลผิด: maxPrice ไม่ใช่จำนวนเต็ม — คาดหวัง 400
+GET {{host}}/menus?maxPrice=abc
+
+### ข้อมูลผิด: category ไม่อยู่ในรายการที่กำหนด — คาดหวัง 400
+POST {{host}}/menus
+Content-Type: application/json
+
+{
+  "name": "ส้มตำ",
+  "shop": "ครัวป้าแดง",
+  "category": "salad",
+  "price": 50,
+  "spicyLevel": 4
+}
+
+### ข้อมูลผิด: spicyLevel เกิน 5 — คาดหวัง 400
+PATCH {{host}}/menus/9
+Content-Type: application/json
+
+{ "spicyLevel": 9 }
+
+### ข้อมูลผิด: price ต่ำกว่า 10 — คาดหวัง 400
+POST {{host}}/menus
+Content-Type: application/json
+
+{
+  "name": "น้ำเปล่า",
+  "shop": "น้ำป้าแอ๊ว",
+  "category": "drink",
+  "price": 5,
+  "spicyLevel": 0
+}
+
+### ข้อมูลผิด: limit เกินเพดาน 50 — คาดหวัง 400
+GET {{host}}/menus?limit=100
