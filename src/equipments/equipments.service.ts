@@ -1,8 +1,10 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { paginate } from '../common/validation.js';
 import { Equipment, equipments } from './equipments.data.js';
-import { CreateEquipmentDto } from './dto/create-equipment.dto.js';
-import { UpdateEquipmentDto } from './dto/update-equipment.dto.js';
+import {
+  CreateEquipmentDto,
+  UpdateEquipmentDto,
+} from './schemas/equipment.schema.js';
 
 type EquipmentFilter = {
   type?: string;

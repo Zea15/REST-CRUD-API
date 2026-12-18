@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -11,10 +10,18 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import { parsePagination } from '../common/validation.js';
+import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe.js';
 import { MenusService } from './menus.service.js';
-import { validateCreateMenu } from './dto/create-menu.dto.js';
-import { validateUpdateMenu } from './dto/update-menu.dto.js';
+import {
+  CreateMenuSchema,
+  QueryMenusSchema,
+  SearchMenusSchema,
+  UpdateMenuSchema,
+  type CreateMenuDto,
+  type QueryMenusDto,
+  type SearchMenusDto,
+  type UpdateMenuDto,
+} from './schemas/menu.schema.js';
 
 @Controller({ path: 'menus', version: '1' })
 export class MenusController {
@@ -22,44 +29,24 @@ export class MenusController {
 
   @Get()
   findAll(
-    @Query('shop') shop?: string,
-    @Query('maxPrice') maxPrice?: string,
-    @Query('page') page?: string,
-    @Query('limit') limit?: string,
+    @Query(new ZodValidationPipe(QueryMenusSchema)) query: QueryMenusDto,
   ) {
-    const pagination = parsePagination(page, limit);
-
-    let maxPriceNumber: number | undefined;
-
-    if (maxPrice !== undefined) {
-      if (maxPrice.trim() === '') {
-        throw new BadRequestException(
-          'maxPrice ต้องเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป',
-        );
-      }
-
-      maxPriceNumber = Number(maxPrice);
-
-      if (!Number.isInteger(maxPriceNumber) || maxPriceNumber < 0) {
-        throw new BadRequestException(
-          'maxPrice ต้องเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป',
-        );
-      }
-    }
-
     return this.menusService.findAll(
-      { shop, maxPrice: maxPriceNumber },
-      pagination.page,
-      pagination.limit,
+      {
+        shop: query.shop,
+        category: query.category,
+        maxPrice: query.maxPrice,
+      },
+      query.page,
+      query.limit,
     );
   }
 
   @Get('search')
-  search(@Query('q') q?: string) {
-    if (!q || q.trim() === '') {
-      throw new BadRequestException('ต้องระบุคำค้น q ใน Query String');
-    }
-    return { data: this.menusService.search(q) };
+  search(
+    @Query(new ZodValidationPipe(SearchMenusSchema)) query: SearchMenusDto,
+  ) {
+    return { data: this.menusService.search(query.q) };
   }
 
   @Get(':id')
@@ -68,13 +55,16 @@ export class MenusController {
   }
 
   @Post()
-  create(@Body() body: unknown) {
-    return this.menusService.create(validateCreateMenu(body));
+  create(@Body(new ZodValidationPipe(CreateMenuSchema)) dto: CreateMenuDto) {
+    return this.menusService.create(dto);
   }
 
   @Patch(':id')
-  update(@Param('id', ParseIntPipe) id: number, @Body() body: unknown) {
-    return this.menusService.update(id, validateUpdateMenu(body));
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body(new ZodValidationPipe(UpdateMenuSchema)) dto: UpdateMenuDto,
+  ) {
+    return this.menusService.update(id, dto);
   }
 
   @Delete(':id')

@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -11,14 +10,18 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import { assertOneOf, parsePagination } from '../common/validation.js';
+import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe.js';
 import { EquipmentsService } from './equipments.service.js';
 import {
-  EQUIPMENT_STATUSES,
-  EQUIPMENT_TYPES,
-  validateCreateEquipment,
-} from './dto/create-equipment.dto.js';
-import { validateUpdateEquipment } from './dto/update-equipment.dto.js';
+  CreateEquipmentSchema,
+  QueryEquipmentsSchema,
+  SearchEquipmentsSchema,
+  UpdateEquipmentSchema,
+  type CreateEquipmentDto,
+  type QueryEquipmentsDto,
+  type SearchEquipmentsDto,
+  type UpdateEquipmentDto,
+} from './schemas/equipment.schema.js';
 
 @Controller({ path: 'equipments', version: '1' })
 export class EquipmentsController {
@@ -26,34 +29,22 @@ export class EquipmentsController {
 
   @Get()
   findAll(
-    @Query('type') type?: string,
-    @Query('status') status?: string,
-    @Query('page') page?: string,
-    @Query('limit') limit?: string,
+    @Query(new ZodValidationPipe(QueryEquipmentsSchema))
+    query: QueryEquipmentsDto,
   ) {
-    const pagination = parsePagination(page, limit);
-
-    if (type !== undefined) {
-      assertOneOf(type, 'type', EQUIPMENT_TYPES);
-    }
-
-    if (status !== undefined) {
-      assertOneOf(status, 'status', EQUIPMENT_STATUSES);
-    }
-
     return this.equipmentsService.findAll(
-      { type, status },
-      pagination.page,
-      pagination.limit,
+      { type: query.category ?? query.type, status: query.status },
+      query.page,
+      query.limit,
     );
   }
 
   @Get('search')
-  search(@Query('q') q?: string) {
-    if (!q || q.trim() === '') {
-      throw new BadRequestException('ต้องระบุคำค้น q ใน Query String');
-    }
-    return { data: this.equipmentsService.search(q) };
+  search(
+    @Query(new ZodValidationPipe(SearchEquipmentsSchema))
+    query: SearchEquipmentsDto,
+  ) {
+    return { data: this.equipmentsService.search(query.q) };
   }
 
   @Get(':id')
@@ -62,13 +53,20 @@ export class EquipmentsController {
   }
 
   @Post()
-  create(@Body() body: unknown) {
-    return this.equipmentsService.create(validateCreateEquipment(body));
+  create(
+    @Body(new ZodValidationPipe(CreateEquipmentSchema))
+    dto: CreateEquipmentDto,
+  ) {
+    return this.equipmentsService.create(dto);
   }
 
   @Patch(':id')
-  update(@Param('id', ParseIntPipe) id: number, @Body() body: unknown) {
-    return this.equipmentsService.update(id, validateUpdateEquipment(body));
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body(new ZodValidationPipe(UpdateEquipmentSchema))
+    dto: UpdateEquipmentDto,
+  ) {
+    return this.equipmentsService.update(id, dto);
   }
 
   @Delete(':id')

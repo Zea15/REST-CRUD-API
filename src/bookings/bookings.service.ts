@@ -1,8 +1,10 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { paginate } from '../common/validation.js';
 import { Booking, bookings } from './bookings.data.js';
-import { CreateBookingDto } from './dto/create-booking.dto.js';
-import { UpdateBookingDto } from './dto/update-booking.dto.js';
+import {
+  CreateBookingDto,
+  UpdateBookingDto,
+} from './schemas/booking.schema.js';
 
 type BookingFilter = {
   room?: string;

@@ -1,11 +1,14 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { paginate } from '../common/validation.js';
 import { Menu, menus } from './menus.data.js';
-import { CreateMenuDto } from './dto/create-menu.dto.js';
-import { UpdateMenuDto } from './dto/update-menu.dto.js';
+import {
+  CreateMenuDto,
+  UpdateMenuDto,
+} from './schemas/menu.schema.js';
 
 type MenuFilter = {
   shop?: string;
+  category?: string;
   maxPrice?: number;
 };
 
@@ -19,6 +22,7 @@ export class MenusService {
       (menu) =>
         (!filter.shop ||
           menu.shop.toLowerCase() === filter.shop.toLowerCase()) &&
+        (!filter.category || menu.category === filter.category) &&
         (filter.maxPrice === undefined || menu.price <= filter.maxPrice),
     );
     return paginate(filtered, page, limit);

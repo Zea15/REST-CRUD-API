@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -11,17 +10,18 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import {
-  assertDateString,
-  assertOneOf,
-  parsePagination,
-} from '../common/validation.js';
+import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe.js';
 import { BookingsService } from './bookings.service.js';
 import {
-  BOOKING_ROOMS,
-  validateCreateBooking,
-} from './dto/create-booking.dto.js';
-import { validateUpdateBooking } from './dto/update-booking.dto.js';
+  CreateBookingSchema,
+  QueryBookingsSchema,
+  SearchBookingsSchema,
+  UpdateBookingSchema,
+  type CreateBookingDto,
+  type QueryBookingsDto,
+  type SearchBookingsDto,
+  type UpdateBookingDto,
+} from './schemas/booking.schema.js';
 
 @Controller({ path: 'bookings', version: '1' })
 export class BookingsController {
@@ -29,34 +29,21 @@ export class BookingsController {
 
   @Get()
   findAll(
-    @Query('room') room?: string,
-    @Query('date') date?: string,
-    @Query('page') page?: string,
-    @Query('limit') limit?: string,
+    @Query(new ZodValidationPipe(QueryBookingsSchema)) query: QueryBookingsDto,
   ) {
-    const pagination = parsePagination(page, limit);
-
-    if (room !== undefined) {
-      assertOneOf(room, 'room', BOOKING_ROOMS);
-    }
-
-    if (date !== undefined) {
-      assertDateString(date, 'date');
-    }
-
     return this.bookingsService.findAll(
-      { room, date },
-      pagination.page,
-      pagination.limit,
+      { room: query.room, date: query.date },
+      query.page,
+      query.limit,
     );
   }
 
   @Get('search')
-  search(@Query('q') q?: string) {
-    if (!q || q.trim() === '') {
-      throw new BadRequestException('ต้องระบุคำค้น q ใน Query String');
-    }
-    return { data: this.bookingsService.search(q) };
+  search(
+    @Query(new ZodValidationPipe(SearchBookingsSchema))
+    query: SearchBookingsDto,
+  ) {
+    return { data: this.bookingsService.search(query.q) };
   }
 
   @Get(':id')
@@ -65,13 +52,16 @@ export class BookingsController {
   }
 
   @Post()
-  create(@Body() body: unknown) {
-    return this.bookingsService.create(validateCreateBooking(body));
+  create(@Body(new ZodValidationPipe(CreateBookingSchema)) dto: CreateBookingDto) {
+    return this.bookingsService.create(dto);
   }
 
   @Patch(':id')
-  update(@Param('id', ParseIntPipe) id: number, @Body() body: unknown) {
-    return this.bookingsService.update(id, validateUpdateBooking(body));
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body(new ZodValidationPipe(UpdateBookingSchema)) dto: UpdateBookingDto,
+  ) {
+    return this.bookingsService.update(id, dto);
   }
 
   @Delete(':id')
