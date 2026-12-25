@@ -5,7 +5,6 @@ import {
   Get,
   HttpCode,
   Param,
-  ParseIntPipe,
   Patch,
   Post,
   Query,
@@ -14,10 +13,12 @@ import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe.js';
 import { EquipmentsService } from './equipments.service.js';
 import {
   CreateEquipmentSchema,
+  EquipmentIdSchema,
   QueryEquipmentsSchema,
   SearchEquipmentsSchema,
   UpdateEquipmentSchema,
   type CreateEquipmentDto,
+  type EquipmentIdDto,
   type QueryEquipmentsDto,
   type SearchEquipmentsDto,
   type UpdateEquipmentDto,
@@ -33,22 +34,24 @@ export class EquipmentsController {
     query: QueryEquipmentsDto,
   ) {
     return this.equipmentsService.findAll(
-      { type: query.category ?? query.type, status: query.status },
+      query.category,
       query.page,
       query.limit,
     );
   }
 
   @Get('search')
-  search(
+  async search(
     @Query(new ZodValidationPipe(SearchEquipmentsSchema))
-    query: SearchEquipmentsDto,
+    { q }: SearchEquipmentsDto,
   ) {
-    return { data: this.equipmentsService.search(query.q) };
+    return { data: await this.equipmentsService.search(q) };
   }
 
   @Get(':id')
-  findOne(@Param('id', ParseIntPipe) id: number) {
+  findOne(
+    @Param(new ZodValidationPipe(EquipmentIdSchema)) { id }: EquipmentIdDto,
+  ) {
     return this.equipmentsService.findOne(id);
   }
 
@@ -60,9 +63,17 @@ export class EquipmentsController {
     return this.equipmentsService.create(dto);
   }
 
+  @Post(':id/borrow')
+  @HttpCode(200)
+  borrow(
+    @Param(new ZodValidationPipe(EquipmentIdSchema)) { id }: EquipmentIdDto,
+  ) {
+    return this.equipmentsService.borrow(id);
+  }
+
   @Patch(':id')
   update(
-    @Param('id', ParseIntPipe) id: number,
+    @Param(new ZodValidationPipe(EquipmentIdSchema)) { id }: EquipmentIdDto,
     @Body(new ZodValidationPipe(UpdateEquipmentSchema))
     dto: UpdateEquipmentDto,
   ) {
@@ -71,7 +82,9 @@ export class EquipmentsController {
 
   @Delete(':id')
   @HttpCode(204)
-  remove(@Param('id', ParseIntPipe) id: number): void {
-    this.equipmentsService.remove(id);
+  async remove(
+    @Param(new ZodValidationPipe(EquipmentIdSchema)) { id }: EquipmentIdDto,
+  ): Promise<void> {
+    await this.equipmentsService.remove(id);
   }
 }

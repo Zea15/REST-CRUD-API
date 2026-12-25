@@ -3,11 +3,8 @@
 ### อ่านรายการทั้งหมด หน้าแรก หน้าละ 3 รายการ — คาดหวัง 200
 GET {{host}}/equipments?page=1&limit=3
 
-### กรองตาม category และ status พร้อมกัน — คาดหวัง 200
-GET {{host}}/equipments?category=laptop&status=available
-
-### กรองเฉพาะ type (ชื่อเดิมของ category) — คาดหวัง 200
-GET {{host}}/equipments?type=sensor
+### กรองตาม category — คาดหวัง 200
+GET {{host}}/equipments?category=laptop
 
 ### ค้นหาจากชื่ออุปกรณ์ — คาดหวัง 200
 GET {{host}}/equipments/search?q=โปรเจกเตอร์
@@ -15,39 +12,72 @@ GET {{host}}/equipments/search?q=โปรเจกเตอร์
 ### อ่านรายตัว รหัส 3 — คาดหวัง 200
 GET {{host}}/equipments/3
 
-### สร้างรายการใหม่ ต้องได้รหัส 201
+### สร้างรายการใหม่ ต้องได้รหัส 201 และได้ id, assetCode, stock, createdAt จากฐานข้อมูล
+# @name createEquipment
 POST {{host}}/equipments
 Content-Type: application/json
 
 {
   "name": "กล้องจุลทรรศน์ Olympus CX23",
-  "type": "camera",
-  "status": "available",
-  "pricePerDay": 250,
-  "year": 2567
+  "assetCode": "EQ011",
+  "category": "camera",
+  "pricePerDay": 250.5,
+  "stock": 2
 }
 
-### แอบส่ง id มาด้วย ต้องได้ 201 และ id ที่ส่งมาถูกตัดทิ้ง (ได้ id 12) — คาดหวัง 201
+### assetCode ซ้ำกับรายการเดิม — คาดหวัง 409 (errors field assetCode)
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "name": "กล้องซ้ำรหัส",
+  "assetCode": "EQ001",
+  "category": "camera",
+  "pricePerDay": 250
+}
+
+### ยืมอุปกรณ์ที่เพิ่งสร้าง (stock ลดลง 1) — คาดหวัง 200
+POST {{host}}/equipments/{{createEquipment.response.body.$.id}}/borrow
+
+### ยืมอุปกรณ์ที่ stock เป็นศูนย์ — คาดหวัง 400 (errors field stock)
+POST {{host}}/equipments/5/borrow
+
+### ยืมอุปกรณ์ที่ไม่มีอยู่ — คาดหวัง 404
+POST {{host}}/equipments/99/borrow
+
+### แอบส่ง id มาด้วย ต้องได้ 201 และ id ที่ส่งมาถูกตัดทิ้ง — คาดหวัง 201
+# @name createEquipmentWithId
 POST {{host}}/equipments
 Content-Type: application/json
 
 {
   "id": 1,
   "name": "โน้ตบุ๊ก Lenovo ThinkPad E14",
-  "type": "laptop",
-  "status": "available",
-  "pricePerDay": 320,
-  "year": 2568
+  "assetCode": "EQ012",
+  "category": "laptop",
+  "pricePerDay": 320
 }
 
-### แก้สถานะอุปกรณ์รหัส 2 — คาดหวัง 200
+### แก้ stock อุปกรณ์รหัส 2 — คาดหวัง 200
 PATCH {{host}}/equipments/2
 Content-Type: application/json
 
-{ "status": "available" }
+{ "stock": 1 }
 
-### ลบอุปกรณ์รหัส 11 ต้องได้รหัส 204 และไม่มีส่วนเนื้อหา
-DELETE {{host}}/equipments/11
+### PATCH รายการที่ไม่มีอยู่ — คาดหวัง 404
+PATCH {{host}}/equipments/99
+Content-Type: application/json
+
+{ "stock": 1 }
+
+### ลบอุปกรณ์ที่เพิ่งสร้าง ต้องได้รหัส 204 และไม่มีส่วนเนื้อหา
+DELETE {{host}}/equipments/{{createEquipment.response.body.$.id}}
+
+### ลบอุปกรณ์ที่แอบส่ง id อีกชิ้น ต้องได้รหัส 204
+DELETE {{host}}/equipments/{{createEquipmentWithId.response.body.$.id}}
+
+### GET รหัสที่ลบแล้ว ยืนยันว่าลบสำเร็จ — คาดหวัง 404
+GET {{host}}/equipments/{{createEquipment.response.body.$.id}}
 
 ### กรณีไม่พบรายการ ต้องได้รหัส 404
 GET {{host}}/equipments/99
@@ -55,59 +85,53 @@ GET {{host}}/equipments/99
 ### ข้อมูลผิด 1: category ไม่อยู่ในรายการที่กำหนด — คาดหวัง 400
 GET {{host}}/equipments?category=printer
 
-### ข้อมูลผิด 2: status ไม่อยู่ในรายการที่กำหนด — คาดหวัง 400
-GET {{host}}/equipments?status=lost
-
-### ข้อมูลผิด 3: pricePerDay เกิน 5000 — คาดหวัง 400
+### ข้อมูลผิด 2: pricePerDay ติดลบ — คาดหวัง 400
 POST {{host}}/equipments
 Content-Type: application/json
 
 {
-  "name": "โปรเจกเตอร์ราคาสูง",
-  "type": "projector",
-  "status": "available",
-  "pricePerDay": 9000,
-  "year": 2567
+  "name": "โปรเจกเตอร์ราคาติดลบ",
+  "assetCode": "EQ013",
+  "category": "projector",
+  "pricePerDay": -1
 }
 
-### ข้อมูลผิด 4: สถานะ repair แต่ยังตั้งราคาเช่า (กฎข้ามเขตข้อมูล) — คาดหวัง 400
-POST {{host}}/equipments
+### ข้อมูลผิด 3: stock ติดลบ — คาดหวัง 400
+PATCH {{host}}/equipments/3
 Content-Type: application/json
 
-{
-  "name": "เซ็นเซอร์ที่กำลังซ่อม",
-  "type": "sensor",
-  "status": "repair",
-  "pricePerDay": 150,
-  "year": 2567
-}
+{ "stock": -1 }
 
-### ข้อมูลผิด 5: PATCH ด้วย Body ว่าง — คาดหวัง 400
+### ข้อมูลผิด 4: PATCH ด้วย Body ว่าง — คาดหวัง 400
 PATCH {{host}}/equipments/3
 Content-Type: application/json
 
 {}
 
-### ข้อมูลผิด 6: PATCH แอบส่ง id ซึ่งเป็นคีย์ที่ไม่รู้จัก — คาดหวัง 400
+### ข้อมูลผิด 5: PATCH แอบส่ง id ซึ่งเป็นคีย์ที่ไม่รู้จัก — คาดหวัง 400
 PATCH {{host}}/equipments/3
 Content-Type: application/json
 
 { "id": 99 }
 
-### ข้อมูลผิด 7: year นอกช่วง 2550 ถึง 2569 — คาดหวัง 400
-PATCH {{host}}/equipments/3
-Content-Type: application/json
-
-{ "year": 2500 }
-
-### ข้อมูลผิด 8: page ต้องเป็นจำนวนเต็มตั้งแต่ 1 ขึ้นไป — คาดหวัง 400
+### ข้อมูลผิด 6: page ต้องเป็นจำนวนเต็มตั้งแต่ 1 ขึ้นไป — คาดหวัง 400
 GET {{host}}/equipments?page=0
 
-### ข้อมูลผิด 9: limit เกินเพดาน 50 — คาดหวัง 400
+### ข้อมูลผิด 7: limit เกินเพดาน 50 — คาดหวัง 400
 GET {{host}}/equipments?limit=100
 
-### ข้อมูลผิด 10: รหัสไม่ใช่ตัวเลข (ParseIntPipe คงรูปแบบเดิม ไม่มี errors) — คาดหวัง 400
+### ข้อมูลผิด 8: รหัสไม่ใช่ตัวเลข — คาดหวัง 400 (errors field id)
 GET {{host}}/equipments/abc
 
-### ข้อมูลผิด 11: ไม่ได้ระบุคำค้น q — คาดหวัง 400
+### ข้อมูลผิด 9: ไม่ได้ระบุคำค้น q — คาดหวัง 400
 GET {{host}}/equipments/search
+
+### ข้อมูลผิด 10: ไม่ส่ง assetCode — คาดหวัง 400 (errors field assetCode)
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "name": "อุปกรณ์ไม่มีรหัส",
+  "category": "sensor",
+  "pricePerDay": 50
+}

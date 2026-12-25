@@ -1,51 +1,51 @@
 export type Equipment = {
     id: number;
     name: string;
-    type: string;
-    status: string;
+    assetCode: string;
+    category: string;
     pricePerDay: number;
-    year: number;
+    stock: number;
 };
 
 export const equipments: Equipment[] = [
     {
-        id: 1, name: 'กล้อง DSLR Canon EOS 90D', type: 'camera',
-        status: 'available', pricePerDay: 350, year: 2565
+        id: 1, name: 'กล้อง DSLR Canon EOS 90D', assetCode: 'EQ001',
+        category: 'camera', pricePerDay: 350, stock: 3
     },
     {
-        id: 2, name: 'กล้องวิดีโอ Sony HXR-NX80', type: 'camera',
-        status: 'borrowed', pricePerDay: 500, year: 2564
+        id: 2, name: 'กล้องวิดีโอ Sony HXR-NX80', assetCode: 'EQ002',
+        category: 'camera', pricePerDay: 500, stock: 1
     },
     {
-        id: 3, name: 'โน้ตบุ๊ก Dell Latitude 5440', type: 'laptop',
-        status: 'available', pricePerDay: 300, year: 2566
+        id: 3, name: 'โน้ตบุ๊ก Dell Latitude 5440', assetCode: 'EQ003',
+        category: 'laptop', pricePerDay: 300, stock: 4
     },
     {
-        id: 4, name: 'โน้ตบุ๊ก MacBook Pro 14 นิ้ว', type: 'laptop',
-        status: 'borrowed', pricePerDay: 800, year: 2567
+        id: 4, name: 'โน้ตบุ๊ก MacBook Pro 14 นิ้ว', assetCode: 'EQ004',
+        category: 'laptop', pricePerDay: 800, stock: 2
     },
     {
-        id: 5, name: 'โน้ตบุ๊ก ASUS VivoBook 15', type: 'laptop',
-        status: 'repair', pricePerDay: 150, year: 2563
+        id: 5, name: 'โน้ตบุ๊ก ASUS VivoBook 15', assetCode: 'EQ005',
+        category: 'laptop', pricePerDay: 150, stock: 0
     },
     {
-        id: 6, name: 'เซ็นเซอร์วัดอุณหภูมิ DHT22', type: 'sensor',
-        status: 'available', pricePerDay: 20, year: 2564
+        id: 6, name: 'เซ็นเซอร์วัดอุณหภูมิ DHT22', assetCode: 'EQ006',
+        category: 'sensor', pricePerDay: 20, stock: 10
     },
     {
-        id: 7, name: 'เซ็นเซอร์วัดความชื้นในดิน', type: 'sensor',
-        status: 'available', pricePerDay: 35, year: 2565
+        id: 7, name: 'เซ็นเซอร์วัดความชื้นในดิน', assetCode: 'EQ007',
+        category: 'sensor', pricePerDay: 35, stock: 6
     },
     {
-        id: 8, name: 'เซ็นเซอร์ตรวจจับการเคลื่อนไหว HC-SR501', type: 'sensor',
-        status: 'repair', pricePerDay: 60, year: 2562
+        id: 8, name: 'เซ็นเซอร์ตรวจจับการเคลื่อนไหว HC-SR501', assetCode: 'EQ008',
+        category: 'sensor', pricePerDay: 60, stock: 0
     },
     {
-        id: 9, name: 'โปรเจกเตอร์ Epson EB-X06', type: 'projector',
-        status: 'available', pricePerDay: 450, year: 2566
+        id: 9, name: 'โปรเจกเตอร์ Epson EB-X06', assetCode: 'EQ009',
+        category: 'projector', pricePerDay: 450, stock: 2
     },
     {
-        id: 10, name: 'โปรเจกเตอร์ BenQ MH550', type: 'projector',
-        status: 'borrowed', pricePerDay: 400, year: 2565
+        id: 10, name: 'โปรเจกเตอร์ BenQ MH550', assetCode: 'EQ010',
+        category: 'projector', pricePerDay: 400, stock: 1
     },
 ];
